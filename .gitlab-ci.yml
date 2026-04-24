@@ -1,0 +1,26 @@
+stages:
+  - server
+  - client
+
+backend-job:
+  stage: server
+  image: node:20
+  script:
+    - cd backend
+    - npm install
+    - npx tsc
+    - node dist/index.js &
+    - npx wait-on http://localhost:8080
+    - curl --fail http://localhost:8080
+  only:
+    - main
+
+frontend-job:
+  stage: client
+  image: node:20
+  script:
+    - cd frontend
+    - npm install
+    - npm run build
+  only:
+    - main
